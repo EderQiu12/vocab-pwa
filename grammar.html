@@ -258,10 +258,11 @@ body.practice-open{overflow:hidden;}
 }
 .sentence-box:hover{box-shadow:0 4px 18px rgba(96,74,42,.1);}
 .sentence-cn{font-size:30px;color:var(--blue);margin-bottom:12px;font-style:italic;line-height:1.6;}
-.sentence-tip{font-size:18px;color:var(--gold);margin-bottom:12px;line-height:1.6;opacity:.9;}
+.sentence-tip{font-size:16px;color:var(--gold);margin-bottom:12px;line-height:1.6;opacity:.9;}
 .sentence-en{
-  font-size:24px;line-height:1.75;font-weight:500;letter-spacing:.3px;
+  font-size:22px;line-height:1.75;font-weight:500;letter-spacing:.3px;
   word-break:break-word;min-height:44px;
+  margin-bottom:14px;   /* 新增：和下方中文拉开距离 */
 }
 .sentence-en .char{
   display:inline-block;padding:1px 0;border-radius:3px;
@@ -447,9 +448,9 @@ body.practice-open{overflow:hidden;}
   <div class="ps-middle" id="psMiddle">
     <div class="history" id="historyList"></div>
     <div class="sentence-box" onclick="speakCurrent()">
-      <div class="sentence-cn" id="psCn"></div>
       <div class="sentence-tip" id="psTip"></div>
       <div class="sentence-en" id="psEn"></div>
+      <div class="sentence-cn" id="psCn"></div>
       <div class="sentence-speak-hint">轻点句子朗读</div>
     </div>
   </div>
@@ -1153,7 +1154,7 @@ function sentenceComplete() {
   $('psScore').textContent = practice.score;
   $('psCombo').textContent = practice.combo;
 
-  speak(practice.current.en);
+  //if (state.autoSpeak) speak(practice.current.en);   // 只有开启时才朗读
   saveState();
 
   setTimeout(() => {
