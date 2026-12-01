@@ -10,7 +10,8 @@
   const APPS = {
     vocab: { icon: '🎯', title: '词汇进化', href: 'vocab.html', desc: '每周消灭 50 个 Comfort Word' },
     chat: { icon: '💬', title: 'Daily Chat', href: 'chat.html', desc: '12 大场景 · 200 组地道对话' },
-    grammar: { icon: '📝', title: '1000句单句', href: 'phrases.html', desc: '1000句高频单句训练' },
+    phrases: { icon: '📝', title: '1000句单句', href: 'phrases.html', desc: '1000句高频单句训练' },
+    grammar: { icon: '📝', title: '语法专项', href: 'grammar.html', desc: '语法专项 · 单句拼接' },
     dict: { icon: '📖', title: '查词', href: 'dictionary.html', desc: '离线词典 + 联网释义 + 中文简译 + 生词表' }
   };
 
@@ -46,11 +47,17 @@
       href: 'chat.html',
       desc: '12 大场景 · 200 组地道对话 · 点击单词拼出整句'
     },
-    grammar: {
+    phrases: {
       icon: '📝',
       title: '1000句单句',
       href: 'phrases.html',
       desc: '1000句高频单句训练'
+    },
+    grammar: {
+      icon: '📝',
+      title: '语法专项',
+      href: 'grammar.html',
+      desc: '语法专项 · 单句拼接'
     },
     // ★ 新增
     dict: {
