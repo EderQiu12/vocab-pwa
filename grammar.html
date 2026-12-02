@@ -401,7 +401,7 @@ body.practice-open{overflow:hidden;}
   backdrop-filter: blur(8px);
   display: flex;
   flex-direction: column;
-  max-height: 45vh; /* 从 56vh 改为 45vh */
+  max-height: 56vh; /* 从 56vh 改为 45vh */
 }
 
 /* 可滚动区域 */
@@ -447,13 +447,6 @@ body.practice-open{overflow:hidden;}
 .chip.speaking{background:#fff6d8;border-color:var(--gold);}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 
-.input-show{
-  background:var(--card);border:1px dashed var(--rule-2);border-radius:8px;
-  padding:12px 14px;font-size:16px;min-height:48px;word-break:break-word;
-  color:var(--ink);line-height:1.5;
-}
-.input-show:empty::before{content:"—";color:#d8cfbd;}
-.input-hint{font-size:10.5px;color:var(--ink-3);text-align:center;margin:8px 0 4px;}
 
 /* 弹窗 */
 .popup{
@@ -608,10 +601,6 @@ body.practice-open{overflow:hidden;}
         <div class="chips" id="chips"></div>
       </div>
       
-      <!-- 原本在底部的英文区已删掉，保留提示语 -->
-      <div class="input-hint" id="inputHint">点击上方词块拼接 · 点击或长按上方英文可查看完整句子</div>
-    </div>
-
     <!-- 固定的按钮区（保持不变） -->
     <div class="ps-bottom-actions">
       <button class="btn btn-secondary" onclick="prevSentence()">← 上一句</button>
