@@ -252,16 +252,35 @@ body.practice-open{overflow:hidden;}
 
 /* 当前句子 */
 .sentence-box{
-  background:var(--card);border:1px solid var(--rule);border-radius:12px;
+  background:rgba(255,253,246,.72);          /* 原来 var(--card) 不透明，改半透明 */
+  border:1px solid var(--rule);border-radius:12px;
   padding:20px 20px 22px;box-shadow:var(--shadow);cursor:pointer;
   transition:box-shadow .2s;
+  /* 不要加 overflow:hidden，否则会影响子元素 backdrop-filter */
 }
 .sentence-box:hover{box-shadow:0 4px 18px rgba(96,74,42,.1);}
 .sentence-tip{font-size:14px;color:var(--gold);margin-bottom:12px;line-height:1.6;opacity:.9;}
+/* 英文区容器：定位基准 */
+
+/* 基础排版（默认状态：完全清晰） */
 .sentence-en{
-  font-size:22px;line-height:1.75;font-weight:500;letter-spacing:.3px;
+  font-size:20px;line-height:1.75;font-weight:500;letter-spacing:.6px;
   word-break:break-word;min-height:44px;
-  margin-bottom:14px;   /* 新增：和下方中文拉开距离 */
+  padding:14px 16px;
+  border-radius:10px;
+  border:1px solid transparent;
+  transition: all 0.25s ease;
+}
+
+/* 点击时短暂闪现的毛玻璃状态 */
+.sentence-en.glass-flash {
+  background: rgba(255, 253, 246, 0.55);
+  backdrop-filter: blur(10px) saturate(1.2);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  border-color: rgba(227, 218, 200, 0.9);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.7);
+  /* 可选：如果你想让文字在毛玻璃下变淡一点，加上下面这句 */
+  /* opacity: 0.8; */
 }
 .sentence-cn{font-size:26px;color:var(--blue);margin-bottom:12px;font-style:italic;line-height:1.6;}
 .sentence-en .char{
@@ -448,8 +467,9 @@ body.practice-open{overflow:hidden;}
   <div class="ps-middle" id="psMiddle">
     <div class="history" id="historyList"></div>
     <div class="sentence-box" onclick="speakCurrent()">
-      <div class="sentence-tip" id="psTip"></div>
+
       <div class="sentence-en" id="psEn"></div>
+      <div class="sentence-tip" id="psTip"></div>
       <div class="sentence-cn" id="psCn"></div>
       <div class="sentence-speak-hint">轻点句子朗读</div>
     </div>
@@ -974,10 +994,19 @@ function loadSentence() {
   practice.tokens = tokenize(s.en);
   practice.shuffled = practice.tokens.map((_, i) => i);
   shuffleInPlace(practice.shuffled);
+  // 先随机打乱，再按首字母稳定排序：
+  // 首字母不同的严格按字母序；首字母相同的保持随机顺序
+  practice.shuffled.sort((a, b) => {
+    const ta = practice.tokens[a].text.toLowerCase();
+    const tb = practice.tokens[b].text.toLowerCase();
+    return ta.localeCompare(tb, 'en');
+  });
+  // 兜底：万一原句本身就是字母序，避免直接暴露答案
   if (practice.tokens.length > 1 &&
       practice.shuffled.every((v, i) => v === i)) {
     [practice.shuffled[0], practice.shuffled[1]] = [practice.shuffled[1], practice.shuffled[0]];
-  }
+  } 
+
 
   $('psProgress').textContent = `${practice.index + 1} / ${practice.list.length}`;
   $('psScore').textContent = practice.score;
@@ -988,8 +1017,10 @@ function loadSentence() {
 
   renderHistory();
   renderMask();
+
   renderChips();
   $('inputShow').textContent = '';
+  
 
   if (state.autoSpeak) setTimeout(() => speak(s.en), 300);
 }
@@ -1087,6 +1118,8 @@ function clickChip(idx, chipEl) {
   const expected = practice.tokens[practice.matched];
   const picked = practice.tokens[idx];
 
+  flashSentenceGlass();
+
   if (picked.text === expected.text) {
     practice.used.add(idx);
     practice.matched++;
@@ -1131,6 +1164,7 @@ function sentenceComplete() {
   practice.locked = true;
   practice.doneCount++;
   state.totalAttempts++;
+
 
   let gain = 10;
   if (practice.errors === 0) {
@@ -1321,6 +1355,18 @@ function showPopup(id, text) {
   el.classList.add('show');
 }
 
+/* ---------- 毛玻璃遮罩闪烁 ---------- */
+let glassTimer = null;
+function flashSentenceGlass() {
+  const el = $('psEn');
+  if (!el) return;
+  el.classList.add('glass-flash');
+  clearTimeout(glassTimer);
+  glassTimer = setTimeout(() => {
+    el.classList.remove('glass-flash');
+  }, 300); // 300毫秒后自动取消毛玻璃，恢复清晰
+}
+
 let toastTimer = null;
 function toast(msg) {
   const el = $('toast');
@@ -1332,7 +1378,20 @@ function toast(msg) {
 
 /* ---------- 14. 重置 ---------- */
 function resetProgress() {
-  if (!confirm('确定要清空所有学习进度和错题记录吗？')) return;
+  // 第一步：普通确认
+  if (!confirm('确定要清空所有学习进度和错题记录吗？\n此操作不可恢复。')) return;
+
+  // 第二步：输入验证词
+  const word = prompt('请输入「重置」两个字以确认清空全部进度：');
+  if (word === null) return;              // 点了取消
+  if (word.trim() !== '重置') {
+    toast('输入不匹配，已取消重置');
+    return;
+  }
+
+  // 第三步：给一次反悔机会
+  if (!confirm('最后确认：所有已掌握记录、错题、得分、连击都将清零，继续吗？')) return;
+
   state.learned = new Set();
   state.wrong = {};
   state.totalScore = 0;
@@ -1342,7 +1401,9 @@ function resetProgress() {
   saveState();
   updateHomeStats();
   renderTopics();
+  toast('进度已重置');
 }
+
 
 /* ---------- 15. 启动 ---------- */
 function boot() {
