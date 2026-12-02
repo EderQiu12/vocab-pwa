@@ -250,39 +250,58 @@ body.practice-open{overflow:hidden;}
 .history-item .h-cn{font-size:12px;color:var(--ink-3);font-style:italic;margin-bottom:2px;}
 .history-item .h-en{font-size:13.5px;color:var(--ok);}
 
+
+/* ============================================================
+   上方卡片区
+   ============================================================ */
 /* 当前句子 */
 .sentence-box{
   background:rgba(255,253,246,.72);
-  border:1px solid var(--rule);border-radius:12px;
-  padding:20px 20px 22px;box-shadow:var(--shadow);cursor:pointer;
+  border:1px solid var(--rule);
+  border-radius:12px;
+  padding:16px; /* 收紧卡片内边距 */
+  box-shadow:var(--shadow);
   transition:box-shadow .2s;
   user-select: none; /* 防止长按选中文字 */
 }
 .sentence-box:hover{box-shadow:0 4px 18px rgba(96,74,42,.1);}
-.sentence-tip{font-size:14px;color:var(--gold);margin-bottom:12px;line-height:1.6;opacity:.9;}
+/* 考点提示：去掉底部空白 */
+.sentence-tip {
+  font-size: 13px;
+  color: var(--gold);
+  margin-bottom: 0;
+  line-height: 1.6;
+  opacity: .9;
+}
 
 /* 英文基础排版 */
-.sentence-en{
-  font-size:20px;line-height:1.75;font-weight:500;letter-spacing:.6px;
-  word-break:break-word;min-height:44px;
-  padding:14px 16px;
-  border-radius:10px;
+.sentence-en {
+  font-size: 11.5px;
+  line-height: 1.5;         /* 原 1.75，收紧行高 */
+  font-weight: 500;
+  letter-spacing: .6px;
+  word-break: break-word;
+  padding: 0;               /* 改为 0 */
+  width: 100%;              /* 占满外层宽度 */
 }
 
 
 
-/* 移到底部的英文显示区 */
+/* 英文显示区：去掉原本在底部时的虚线框，换成浅色底板 */
 .en-display-wrap {
-  background: var(--card);
-  border: 1px dashed var(--rule-2);
+  background: rgba(0, 0, 0, 0.02); /* 极浅的灰底，让它更像一个显示框 */
   border-radius: 8px;
-  padding: 12px 14px;
-  margin-bottom: 8px;
-  min-height: 52px;
+  padding: 10px 12px;
+  margin-bottom: 12px; /* 与下方的蓝色中文拉开一点距离 */
   cursor: pointer;
   user-select: none;
   transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  min-height: 40px;
 }
+
+
 .en-display-wrap:hover {
   border-color: #cdbf9f;
 }
@@ -293,8 +312,8 @@ body.practice-open{overflow:hidden;}
    ============================================================ */
 .sentence-en .char{
   display:inline-block;
-  padding: 2px 0px;           /* ① 想让每个字的玻璃块更宽厚，改这里 */
-  margin: 0 1px;              /* ② 想让字与字之间的玻璃块有缝隙，改这里 */
+  padding: 0px 1px;           /* ① 想让每个字的玻璃块更宽厚，改这里 *//* padding: 0 1px;原 1px 2px，改小 */
+  margin: 0;              /* ② 想让字与字之间的玻璃块有缝隙，改这里 *//* margin: 0;原 0 1px，改为 0，靠空格本身撑开距离 */
   border-radius: 5px;         /* ③ 圆角更大显得更圆润 */
   color: rgba(46,42,36,0.15); /* ④ 数字越小，底下的字越看不见（更模糊） */
   
@@ -360,17 +379,52 @@ body.practice-open{overflow:hidden;}
   box-shadow: none;
 }
 
-.sentence-cn{font-size:26px;color:var(--blue);margin-bottom:12px;font-style:italic;line-height:1.6;}
+/* 蓝色中文：缩小字号间隙与下方留白 */
+.sentence-cn {
+  font-size: 22px; /* 如果觉得原来 26px 太大可以微调，或者保持 26px */
+  color: var(--blue);
+  margin-bottom: 8px; /* 收紧底部留白 */
+  font-style: italic;
+  line-height: 1.4;  /* 收紧行高 */
+}
+
 .sentence-speak-hint{
   font-size:10.5px;color:var(--ink-3);text-align:right;margin-top:10px;opacity:.8;
 }
 
-/* 底部操作区 */
-.ps-bottom{
-  flex:none;border-top:1px solid var(--rule-2);
-  background:rgba(250,245,233,.96);backdrop-filter:blur(8px);
-  padding:11px 15px;padding-bottom:calc(11px + env(safe-area-inset-bottom));
-  max-height:56vh;overflow-y:auto;
+/*============================= 底部操作区 =============================*/
+/* 1. 底部操作区，稍微压低一点 */
+.ps-bottom {
+  flex: none;
+  border-top: 1px solid var(--rule-2);
+  background: rgba(250,245,233,.96);
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  max-height: 45vh; /* 从 56vh 改为 45vh */
+}
+
+/* 可滚动区域 */
+.ps-bottom-scroll {
+  flex:1;
+  overflow-y:auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 11px 15px 4px;
+}
+
+/* 固定的操作按钮区 */
+.ps-bottom-actions {
+  flex:none;
+  display:flex;
+  gap:9px;
+  padding: 10px 15px calc(10px + env(safe-area-inset-bottom));
+  border-top: 1px dashed var(--rule-2);
+  background: var(--card-2); /* 稍微深一点的背景，与上方滚动区区分 */
+}
+
+.ps-bottom-actions .btn {
+  flex: 1;
+  min-width: 130px;
 }
 .chips-area{
   background:rgba(255,253,246,.7);border:1px dashed var(--rule-2);
@@ -529,31 +583,37 @@ body.practice-open{overflow:hidden;}
     </div>
   </div>
 
-  <div class="ps-middle" id="psMiddle">
+    <div class="ps-middle" id="psMiddle">
     <div class="history" id="historyList"></div>
+    
     <div class="sentence-box" style="cursor: default;">
-      <div class="sentence-tip" id="psTip"></div>
+      <!-- ★ 英文区移回上方 -->
+      <div class="en-display-wrap" id="enDisplayWrap">
+        <div class="sentence-en" id="psEn"></div>
+      </div>
+      
+      <!-- 蓝色中文与考点 -->
       <div class="sentence-cn" id="psCn"></div>
+      <div class="sentence-tip" id="psTip"></div>
     </div>
   </div>
 
   <div class="ps-bottom">
-    <div class="chips-area">
-      <div class="chips-title">
-        <b>单词顺序已打乱</b>，依次点击正确的词块拼出整句<br>
-        ⌨️ WASD / HJKL 移动 · ↑ 或 Enter 选中 · ↓ 撤销 · 长按词块可单独发音
+    <div class="ps-bottom-scroll">
+      <div class="chips-area">
+        <div class="chips-title">
+          <b>单词顺序已打乱</b>，依次点击正确的词块拼出整句<br>
+          ⌨️ WASD / HJKL 移动 · ↑ 或 Enter 选中 · ↓ 撤销 · 长按词块可单独发音
+        </div>
+        <div class="chips" id="chips"></div>
       </div>
-      <div class="chips" id="chips"></div>
+      
+      <!-- 原本在底部的英文区已删掉，保留提示语 -->
+      <div class="input-hint" id="inputHint">点击上方词块拼接 · 点击或长按上方英文可查看完整句子</div>
     </div>
-    
-    <div class="input-hint" id="inputHint">点击词块拼接 · 点击或长按下方英文可查看完整句子</div>
-    
-    <!-- 移到底部的英文显示区，替换掉原本的 input-show -->
-    <div class="en-display-wrap" id="enDisplayWrap">
-      <div class="sentence-en" id="psEn"></div>
-    </div>
-    
-    <div class="btn-row" style="margin-bottom:0;">
+
+    <!-- 固定的按钮区（保持不变） -->
+    <div class="ps-bottom-actions">
       <button class="btn btn-secondary" onclick="prevSentence()">← 上一句</button>
       <button class="btn btn-secondary" onclick="nextSentence()">下一句 →</button>
     </div>
@@ -1402,8 +1462,7 @@ function toggleSpeak() {
 
 /* ---------- 13. 交互事件（长按/单击揭示） ---------- */
 function setupSentenceEvents() {
-  // 把原来的 .sentence-box 改成 #enDisplayWrap
-  const box = $('enDisplayWrap'); 
+  const box = $('enDisplayWrap');
   if (!box) return;
 
   let pressTimer = null;
@@ -1418,24 +1477,32 @@ function setupSentenceEvents() {
   }
 
   box.addEventListener('pointerdown', (e) => {
-    // 如果是在点击里面的文字或其他不相关元素，也允许触发
     isLongPress = false;
     pressTimer = setTimeout(() => {
       isLongPress = true;
-      revealSentence();
-    }, 200); // 200ms 判定为长按
+      revealSentence(); // 长按直接显示
+    }, 200);
   });
 
   box.addEventListener('pointerup', (e) => {
     clearTimeout(pressTimer);
     if (isLongPress) {
-      hideSentence();
+      hideSentence(); // 长按松手恢复毛玻璃
     } else {
-      // 单击：显示 2 秒，并朗读
-      revealSentence();
-      speakCurrent();
-      clearTimeout(revealTimeout);
-      revealTimeout = setTimeout(hideSentence, 2000);
+      // 单击逻辑
+      const isRevealed = $('psEn').classList.contains('revealed');
+      if (!isRevealed) {
+        // 第一下：只显示句子，不朗读
+        revealSentence();
+        clearTimeout(revealTimeout);
+        revealTimeout = setTimeout(hideSentence, 2000); // 2秒后盖上
+      } else {
+        // 第二下（已显示状态下）：朗读
+        speakCurrent();
+        // 顺便刷新一下2秒的倒计时
+        clearTimeout(revealTimeout);
+        revealTimeout = setTimeout(hideSentence, 2000);
+      }
     }
   });
 
