@@ -252,50 +252,96 @@ body.practice-open{overflow:hidden;}
 
 /* 当前句子 */
 .sentence-box{
-  background:rgba(255,253,246,.72);          /* 原来 var(--card) 不透明，改半透明 */
+  background:rgba(255,253,246,.72);
   border:1px solid var(--rule);border-radius:12px;
   padding:20px 20px 22px;box-shadow:var(--shadow);cursor:pointer;
   transition:box-shadow .2s;
-  /* 不要加 overflow:hidden，否则会影响子元素 backdrop-filter */
+  user-select: none; /* 防止长按选中文字 */
 }
 .sentence-box:hover{box-shadow:0 4px 18px rgba(96,74,42,.1);}
 .sentence-tip{font-size:14px;color:var(--gold);margin-bottom:12px;line-height:1.6;opacity:.9;}
-/* 英文区容器：定位基准 */
 
-/* 基础排版（默认状态：完全清晰） */
+/* 英文基础排版 */
 .sentence-en{
   font-size:20px;line-height:1.75;font-weight:500;letter-spacing:.6px;
   word-break:break-word;min-height:44px;
   padding:14px 16px;
   border-radius:10px;
-  border:1px solid transparent;
-  transition: all 0.25s ease;
 }
 
-/* 点击时短暂闪现的毛玻璃状态 */
-.sentence-en.glass-flash {
-  background: rgba(255, 253, 246, 0.55);
-  backdrop-filter: blur(10px) saturate(1.2);
-  -webkit-backdrop-filter: blur(10px) saturate(1.2);
-  border-color: rgba(227, 218, 200, 0.9);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.7);
-  /* 可选：如果你想让文字在毛玻璃下变淡一点，加上下面这句 */
-  /* opacity: 0.8; */
-}
-.sentence-cn{font-size:26px;color:var(--blue);margin-bottom:12px;font-style:italic;line-height:1.6;}
+/* ============================================================
+   核心：字符级毛玻璃遮罩效果
+   ============================================================ */
 .sentence-en .char{
-  display:inline-block;padding:1px 0;border-radius:3px;
-  color:#cfc6b6;transition:color .08s, background .08s;position:relative;
+  display:inline-block;
+  padding: 2px 1px;           /* ① 想让每个字的玻璃块更宽厚，改这里 */
+  margin: 0 1px;              /* ② 想让字与字之间的玻璃块有缝隙，改这里 */
+  border-radius: 5px;         /* ③ 圆角更大显得更圆润 */
+  color: rgba(46,42,36,0.15); /* ④ 数字越小，底下的字越看不见（更模糊） */
+  
+  filter: blur(4px);          /* ⑤ 数字越大，字本身越模糊（原来是 2px） */
+  
+  background: rgba(255,253,246,0.75); /* ⑥ 数字越大，毛玻璃底色越白越不透明 */
+  backdrop-filter: blur(8px) saturate(1.1); /* ⑦ 数字越大，背后的背景越模糊 */
+  -webkit-backdrop-filter: blur(8px) saturate(1.1);
+  
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.4);
+  transition: all 0.25s ease;
+  position:relative;
 }
-.sentence-en .char.hl{color:#d9a99c;}
-.sentence-en .char.current{color:var(--blue);}
-.sentence-en .char.current::after{
+
+/* 空格不显示毛玻璃 */
+.sentence-en .char[data-is-space="true"]{
+  background:transparent;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+  box-shadow:none;
+  filter:none;
+  margin:0;
+  color:transparent;
+}
+
+/* 揭示状态 / 已拼对状态：去除毛玻璃和模糊 */
+.sentence-en.revealed .char,
+.sentence-en .char.unmasked {
+  color: #cfc6b6; /* 原有的遮罩颜色 */
+  filter: none;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+/* 颜色覆盖 */
+.sentence-en .char.hl,
+.sentence-en.revealed .char.hl,
+.sentence-en .char.unmasked.hl { color: #d9a99c; }
+
+.sentence-en .char.current,
+.sentence-en.revealed .char.current,
+.sentence-en .char.unmasked.current { color: var(--blue); }
+
+.sentence-en .char.current::after {
   content:"";position:absolute;left:0;right:0;bottom:-3px;height:2px;
   background:var(--blue);border-radius:2px;animation:blink .9s infinite;
 }
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
-.sentence-en .char.correct{color:var(--ok);}
-.sentence-en .char.incorrect{color:#fff;background:var(--err);}
+
+.sentence-en .char.correct,
+.sentence-en.revealed .char.correct,
+.sentence-en .char.unmasked.correct { color: var(--ok); }
+
+.sentence-en .char.incorrect,
+.sentence-en.revealed .char.incorrect,
+.sentence-en .char.unmasked.incorrect { 
+  color: #fff; 
+  background: var(--err); 
+  filter: none; 
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+.sentence-cn{font-size:26px;color:var(--blue);margin-bottom:12px;font-style:italic;line-height:1.6;}
 .sentence-speak-hint{
   font-size:10.5px;color:var(--ink-3);text-align:right;margin-top:10px;opacity:.8;
 }
@@ -466,12 +512,12 @@ body.practice-open{overflow:hidden;}
 
   <div class="ps-middle" id="psMiddle">
     <div class="history" id="historyList"></div>
-    <div class="sentence-box" onclick="speakCurrent()">
-
+    <!-- 移除了原本的 onclick="speakCurrent()"，改由 JS 绑定事件 -->
+    <div class="sentence-box">
       <div class="sentence-en" id="psEn"></div>
       <div class="sentence-tip" id="psTip"></div>
       <div class="sentence-cn" id="psCn"></div>
-      <div class="sentence-speak-hint">轻点句子朗读</div>
+      <div class="sentence-speak-hint">轻点句子朗读并显示 2 秒 · 长按显示</div>
     </div>
   </div>
 
@@ -515,35 +561,21 @@ body.practice-open{overflow:hidden;}
 <script>
 /* ============================================================
    语法专项 · 单句拼接训练
-   ------------------------------------------------------------
-   · 主题数据由 data/*.js 通过 registerTopic() 注册
-   · 句子支持 **重点词** 高亮标记
-   · PHRASES 中的短语在拆分时作为整体
    ============================================================ */
 
-/* ---------- 1. 短语词表（整体不拆）---------- */
-/* 在这里追加即可，按长度自动降序，长短语优先匹配 */
+/* ---------- 1. 短语词表 ---------- */
 const PHRASES = [
-  // 用户指定
   'a little bit', 'not yet', 'next year', 'to do', 'to learn', 'i will',
-
-  // 时间 / 频率
   'this morning', 'this afternoon', 'this evening', 'tomorrow morning',
   'next week', 'next month', 'next year', 'last week', 'last year', 'last night',
   'right now', 'just now', 'at night', 'on time', 'in time', 'so far',
   'at last', 'at least', 'at once', 'for example', 'in fact', 'of course',
   'as well', 'by the way', 'in a hurry', 'all the time', 'from time to time',
-
-  // 地点 / 方位
   'at home', 'at school', 'at work', 'in town', 'in front of', 'on the way',
   'at the same time', 'at the station', 'at the airport', 'at the bus stop',
   'in the morning', 'in the afternoon', 'in the evening',
-
-  // 连接短语
   'as soon as', 'by the time', 'even if', 'even though', 'as long as',
   'so that', 'in order to', 'because of', 'instead of', 'as well as',
-
-  // 高频动词短语
   'take off', 'get up', 'get on', 'get off', 'come back', 'go back',
   'come in', 'go out', 'find out', 'work out', 'turn out', 'show up',
   'grow up', 'give up', 'set up', 'pick up', 'put off', 'call back',
@@ -552,8 +584,6 @@ const PHRASES = [
   'take care of', 'look forward to', 'get along with', 'come up with',
   'make sure', 'keep in touch', 'have to', 'has to', 'had to', 'used to',
   'be able to', 'would like', 'would love',
-
-  // 口语礼貌用语
   'thank you', 'thanks a lot', 'excuse me', 'good morning', 'good afternoon',
   'good evening', 'good night', 'see you', 'no problem', 'never mind',
   'all right', 'how about', 'what about'
@@ -578,7 +608,6 @@ function shuffleInPlace(a) {
 }
 
 /* ---------- 4. 解析 ---------- */
-/* 一行格式： 英文句子 —— 中文翻译    重点词用 ** ** 包裹 */
 function parseLine(line) {
   const m = line.match(/^(.+?)\s*(?:——|—|--)\s*(.+)$/);
   if (!m) return null;
@@ -586,7 +615,6 @@ function parseLine(line) {
   const cn = m[2].trim();
   if (!enRaw) return null;
 
-  // 提取 **...** 区间，生成干净英文 + 高亮位置
   let en = '';
   const highlights = [];
   let last = 0;
@@ -603,7 +631,6 @@ function parseLine(line) {
   return { en, cn, highlights };
 }
 
-/* 原始文本：用【分节名】划分小节 */
 function parseRaw(raw) {
   const sections = [];
   let cur = null;
@@ -623,7 +650,6 @@ function parseRaw(raw) {
   return sections.filter(s => s.items.length > 0);
 }
 
-/* 分词：短语整体成块 + 尾随标点归属前一 token */
 function tokenize(en) {
   const tokens = [];
   const lower = en.toLowerCase();
@@ -631,7 +657,6 @@ function tokenize(en) {
   while (i < en.length) {
     if (/\s/.test(en[i])) { i++; continue; }
 
-    // 尝试短语匹配
     let hitEnd = -1;
     for (const p of PHRASES_SORTED) {
       if (lower.startsWith(p, i)) {
@@ -647,13 +672,12 @@ function tokenize(en) {
       continue;
     }
 
-    // 单词（含数字、撇号、连字符、冒号，如 8:30）
     const m = en.slice(i).match(/^[a-zA-Z0-9'’\-:]+[.,!?;:]*/);
     if (m) {
       tokens.push({ text: m[0], start: i, end: i + m[0].length });
       i += m[0].length;
     } else {
-      i++; // 无法识别字符，跳过
+      i++;
     }
   }
   return tokens;
@@ -662,8 +686,8 @@ function tokenize(en) {
 /* ---------- 5. 全局状态 ---------- */
 const STORE_KEY = 'grammar_splice_v1';
 let state = {
-  learned: new Set(),   // key 集合
-  wrong: {},            // key -> 错误次数
+  learned: new Set(),
+  wrong: {},
   totalScore: 0,
   totalAttempts: 0,
   totalPerfect: 0,
@@ -686,7 +710,7 @@ function loadState() {
     state.totalPerfect = d.totalPerfect || 0;
     state.maxCombo = d.maxCombo || 0;
     state.autoSpeak = d.autoSpeak !== false;
-  } catch (e) { /* 忽略损坏数据 */ }
+  } catch (e) {}
 }
 function saveState() {
   try {
@@ -834,7 +858,6 @@ function renderTopicDetail() {
   $('dtMeta').textContent = `${esc(t.module)} · 共 ${t.count} 句`;
   $('dtProgress').textContent = `已掌握 ${done} / ${t.count}（${pct}%）`;
 
-  // 分节 tabs
   const tabs = $('dtTabs');
   tabs.innerHTML = '';
   const names = ['全部', ...t.sections.map(s => s.name)];
@@ -848,7 +871,6 @@ function renderTopicDetail() {
     tabs.appendChild(b);
   });
 
-  // 句子列表
   const list = $('dtList');
   list.innerHTML = '';
   const items = currentSection === '全部'
@@ -876,7 +898,6 @@ function renderTopicDetail() {
   });
 }
 
-/* 把英文句子渲染为带高亮 <span> 的 HTML */
 function buildSentenceHTML(en, highlights) {
   const inHl = new Array(en.length).fill(false);
   (highlights || []).forEach(([s, e]) => {
@@ -994,19 +1015,15 @@ function loadSentence() {
   practice.tokens = tokenize(s.en);
   practice.shuffled = practice.tokens.map((_, i) => i);
   shuffleInPlace(practice.shuffled);
-  // 先随机打乱，再按首字母稳定排序：
-  // 首字母不同的严格按字母序；首字母相同的保持随机顺序
   practice.shuffled.sort((a, b) => {
     const ta = practice.tokens[a].text.toLowerCase();
     const tb = practice.tokens[b].text.toLowerCase();
     return ta.localeCompare(tb, 'en');
   });
-  // 兜底：万一原句本身就是字母序，避免直接暴露答案
   if (practice.tokens.length > 1 &&
       practice.shuffled.every((v, i) => v === i)) {
     [practice.shuffled[0], practice.shuffled[1]] = [practice.shuffled[1], practice.shuffled[0]];
   } 
-
 
   $('psProgress').textContent = `${practice.index + 1} / ${practice.list.length}`;
   $('psScore').textContent = practice.score;
@@ -1016,11 +1033,10 @@ function loadSentence() {
   $('psTip').style.display = s.tip ? 'block' : 'none';
 
   renderHistory();
+  $('psEn').classList.remove('revealed'); // 确保新句子处于模糊状态
   renderMask();
-
   renderChips();
   $('inputShow').textContent = '';
-  
 
   if (state.autoSpeak) setTimeout(() => speak(s.en), 300);
 }
@@ -1040,6 +1056,7 @@ function renderHistory() {
   setTimeout(() => { $('psMiddle').scrollTop = $('psMiddle').scrollHeight; }, 40);
 }
 
+// ★ 核心修改：将 token 索引绑定到字符上，以便逐个消除毛玻璃
 function renderMask() {
   const { en, highlights } = practice.current;
   const inHl = new Array(en.length).fill(false);
@@ -1050,10 +1067,25 @@ function renderMask() {
   box.innerHTML = '';
   const frag = document.createDocumentFragment();
   practice.charEls = [];
+  
+  let tokenIdx = 0;
   for (let i = 0; i < en.length; i++) {
+    while (tokenIdx < practice.tokens.length && i >= practice.tokens[tokenIdx].end) {
+      tokenIdx++;
+    }
+    let tIdx = (tokenIdx < practice.tokens.length && i >= practice.tokens[tokenIdx].start) ? tokenIdx : -1;
+    
     const sp = document.createElement('span');
+    const isSpace = en[i] === ' ';
     sp.className = 'char' + (inHl[i] ? ' hl' : '');
-    sp.textContent = en[i] === ' ' ? '\u00A0' : en[i];
+    
+    if (isSpace) {
+      sp.dataset.isSpace = 'true';
+    } else if (tIdx !== -1) {
+      sp.dataset.tokenIdx = tIdx;
+    }
+    
+    sp.textContent = isSpace ? '\u00A0' : en[i];
     frag.appendChild(sp);
     practice.charEls.push(sp);
   }
@@ -1097,12 +1129,22 @@ function bindChip(chip, idx) {
   });
 }
 
+// ★ 核心修改：根据已拼对的匹配数，逐个解除对应字符的毛玻璃
 function updateDisplay() {
   const en = practice.current.en;
   const input = practice.userInput || '';
   const len = input.length;
   practice.charEls.forEach((el, i) => {
     el.classList.remove('correct', 'incorrect', 'current');
+    
+    const tIdx = parseInt(el.dataset.tokenIdx, 10);
+    // 如果当前字符所属的 token 已经拼对，则解除毛玻璃
+    if (!isNaN(tIdx) && tIdx < practice.matched) {
+      el.classList.add('unmasked');
+    } else {
+      el.classList.remove('unmasked');
+    }
+
     if (i < len) {
       el.classList.add(en[i] === input[i] ? 'correct' : 'incorrect');
     } else if (i === len) {
@@ -1117,8 +1159,6 @@ function clickChip(idx, chipEl) {
 
   const expected = practice.tokens[practice.matched];
   const picked = practice.tokens[idx];
-
-  flashSentenceGlass();
 
   if (picked.text === expected.text) {
     practice.used.add(idx);
@@ -1142,7 +1182,6 @@ function cancelLastToken() {
   practice.matched--;
   const removeIdx = practice.matched;
 
-  // 找到对应 chip 并恢复
   const chips = [...document.querySelectorAll('.chip')];
   for (const chip of chips) {
     if (parseInt(chip.dataset.idx, 10) === removeIdx) {
@@ -1165,7 +1204,6 @@ function sentenceComplete() {
   practice.doneCount++;
   state.totalAttempts++;
 
-
   let gain = 10;
   if (practice.errors === 0) {
     gain += 10;
@@ -1176,9 +1214,7 @@ function sentenceComplete() {
     if (practice.combo >= 3) showPopup('comboPopup', practice.combo + ' 连击');
     if (practice.combo >= 5) showPopup('perfectPopup', 'PERFECT');
     state.learned.add(practice.current.key);
-    // 曾经错过、这次一次通过 —— 仍保留错题记录，但已算掌握
   } else {
-    // 有错误：记入错题，不标记掌握
     const k = practice.current.key;
     state.wrong[k] = (state.wrong[k] || 0) + 1;
   }
@@ -1188,7 +1224,6 @@ function sentenceComplete() {
   $('psScore').textContent = practice.score;
   $('psCombo').textContent = practice.combo;
 
-  //if (state.autoSpeak) speak(practice.current.en);   // 只有开启时才朗读
   saveState();
 
   setTimeout(() => {
@@ -1263,7 +1298,6 @@ function moveChipFocus(step) {
   }
 }
 
-/* 选中当前焦点词块，并自动顺延到下一个未使用的词块 */
 function selectFocusedChip() {
   if (practice.locked) return;
   const els = chipEls();
@@ -1346,25 +1380,57 @@ function toggleSpeak() {
   updateHomeStats();
 }
 
-/* ---------- 13. 弹窗 / toast ---------- */
+/* ---------- 13. 交互事件（长按/单击揭示） ---------- */
+function setupSentenceEvents() {
+  const box = document.querySelector('.sentence-box');
+  if (!box) return;
+
+  let pressTimer = null;
+  let revealTimeout = null;
+  let isLongPress = false;
+
+  function revealSentence() {
+    $('psEn').classList.add('revealed');
+  }
+  function hideSentence() {
+    $('psEn').classList.remove('revealed');
+  }
+
+  box.addEventListener('pointerdown', (e) => {
+    // 如果是在点击里面的文字或其他不相关元素，也允许触发
+    isLongPress = false;
+    pressTimer = setTimeout(() => {
+      isLongPress = true;
+      revealSentence();
+    }, 200); // 200ms 判定为长按
+  });
+
+  box.addEventListener('pointerup', (e) => {
+    clearTimeout(pressTimer);
+    if (isLongPress) {
+      hideSentence();
+    } else {
+      // 单击：显示 2 秒，并朗读
+      revealSentence();
+      speakCurrent();
+      clearTimeout(revealTimeout);
+      revealTimeout = setTimeout(hideSentence, 2000);
+    }
+  });
+
+  box.addEventListener('pointerleave', (e) => {
+    clearTimeout(pressTimer);
+    if (isLongPress) hideSentence();
+  });
+}
+
+/* ---------- 14. 弹窗 / toast ---------- */
 function showPopup(id, text) {
   const el = $(id);
   el.textContent = text;
   el.classList.remove('show');
   void el.offsetWidth;
   el.classList.add('show');
-}
-
-/* ---------- 毛玻璃遮罩闪烁 ---------- */
-let glassTimer = null;
-function flashSentenceGlass() {
-  const el = $('psEn');
-  if (!el) return;
-  el.classList.add('glass-flash');
-  clearTimeout(glassTimer);
-  glassTimer = setTimeout(() => {
-    el.classList.remove('glass-flash');
-  }, 300); // 300毫秒后自动取消毛玻璃，恢复清晰
 }
 
 let toastTimer = null;
@@ -1376,20 +1442,17 @@ function toast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
 }
 
-/* ---------- 14. 重置 ---------- */
+/* ---------- 15. 重置 ---------- */
 function resetProgress() {
-  // 第一步：普通确认
   if (!confirm('确定要清空所有学习进度和错题记录吗？\n此操作不可恢复。')) return;
 
-  // 第二步：输入验证词
   const word = prompt('请输入「重置」两个字以确认清空全部进度：');
-  if (word === null) return;              // 点了取消
+  if (word === null) return;
   if (word.trim() !== '重置') {
     toast('输入不匹配，已取消重置');
     return;
   }
 
-  // 第三步：给一次反悔机会
   if (!confirm('最后确认：所有已掌握记录、错题、得分、连击都将清零，继续吗？')) return;
 
   state.learned = new Set();
@@ -1404,21 +1467,17 @@ function resetProgress() {
   toast('进度已重置');
 }
 
-
-/* ---------- 15. 启动 ---------- */
+/* ---------- 16. 启动 ---------- */
 function boot() {
   loadState();
   buildIndex();
   renderModuleTabs();
   renderTopics();
   updateHomeStats();
+  setupSentenceEvents(); // 绑定长按/点击句子事件
 }
 </script>
 
-<!-- ============================================================
-     主题数据
-     新增主题：新建 data/03.js，在本区块末尾加一行 <script src="data/03.js"></script>
-     ============================================================ -->
 <script src="data/01.js"></script>
 <script src="data/02.js"></script>
 <script src="data/03.js"></script>
@@ -1443,7 +1502,6 @@ function boot() {
 <script src="data/22.js"></script>
 <script src="data/23.js"></script>
 <script src="data/24.js"></script>
-
 
 <script>boot();</script>
 
