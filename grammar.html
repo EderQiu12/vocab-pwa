@@ -269,6 +269,25 @@ body.practice-open{overflow:hidden;}
   border-radius:10px;
 }
 
+
+
+/* 移到底部的英文显示区 */
+.en-display-wrap {
+  background: var(--card);
+  border: 1px dashed var(--rule-2);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  min-height: 52px;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.2s;
+}
+.en-display-wrap:hover {
+  border-color: #cdbf9f;
+}
+
+
 /* ============================================================
    核心：字符级毛玻璃遮罩效果
    ============================================================ */
@@ -512,12 +531,9 @@ body.practice-open{overflow:hidden;}
 
   <div class="ps-middle" id="psMiddle">
     <div class="history" id="historyList"></div>
-    <!-- 移除了原本的 onclick="speakCurrent()"，改由 JS 绑定事件 -->
-    <div class="sentence-box">
-      <div class="sentence-en" id="psEn"></div>
+    <div class="sentence-box" style="cursor: default;">
       <div class="sentence-tip" id="psTip"></div>
       <div class="sentence-cn" id="psCn"></div>
-      <div class="sentence-speak-hint">轻点句子朗读并显示 2 秒 · 长按显示</div>
     </div>
   </div>
 
@@ -529,13 +545,20 @@ body.practice-open{overflow:hidden;}
       </div>
       <div class="chips" id="chips"></div>
     </div>
-    <div class="input-show" id="inputShow"></div>
-    <div class="input-hint" id="inputHint">点击上方词块，按正确顺序拼接</div>
+    
+    <div class="input-hint" id="inputHint">点击词块拼接 · 点击或长按下方英文可查看完整句子</div>
+    
+    <!-- 移到底部的英文显示区，替换掉原本的 input-show -->
+    <div class="en-display-wrap" id="enDisplayWrap">
+      <div class="sentence-en" id="psEn"></div>
+    </div>
+    
     <div class="btn-row" style="margin-bottom:0;">
       <button class="btn btn-secondary" onclick="prevSentence()">← 上一句</button>
       <button class="btn btn-secondary" onclick="nextSentence()">下一句 →</button>
     </div>
   </div>
+
 </div>
 
 <div class="popup combo" id="comboPopup"></div>
@@ -1036,7 +1059,6 @@ function loadSentence() {
   $('psEn').classList.remove('revealed'); // 确保新句子处于模糊状态
   renderMask();
   renderChips();
-  $('inputShow').textContent = '';
 
   if (state.autoSpeak) setTimeout(() => speak(s.en), 300);
 }
@@ -1165,7 +1187,6 @@ function clickChip(idx, chipEl) {
     practice.matched++;
     chipEl.classList.add('used');
     practice.userInput = practice.current.en.slice(0, expected.end);
-    $('inputShow').textContent = practice.userInput;
     updateDisplay();
     if (practice.matched === practice.tokens.length) sentenceComplete();
   } else {
@@ -1194,7 +1215,6 @@ function cancelLastToken() {
   practice.userInput = practice.matched > 0
     ? practice.current.en.slice(0, practice.tokens[practice.matched - 1].end)
     : '';
-  $('inputShow').textContent = practice.userInput;
   updateDisplay();
   refreshChipFocus();
 }
@@ -1382,7 +1402,8 @@ function toggleSpeak() {
 
 /* ---------- 13. 交互事件（长按/单击揭示） ---------- */
 function setupSentenceEvents() {
-  const box = document.querySelector('.sentence-box');
+  // 把原来的 .sentence-box 改成 #enDisplayWrap
+  const box = $('enDisplayWrap'); 
   if (!box) return;
 
   let pressTimer = null;
